@@ -64,7 +64,10 @@
 #' All the above measures are primarily intended for use with binary (logical)
 #' data. While they can be computed for numerical data as well, their
 #' interpretations may not be meaningful in that context - users should exercise
-#' caution when applying these measures to non-binary data.
+#' caution when applying these measures to non-binary data. A warning will be
+#' issued if the input rules are fuzzy or weighted, as the measures are not
+#' designed for them. (Future versions of the package may include interest
+#' measures specifically designed for fuzzy or weighted association rules.)
 #'
 #' Many measures are based on the contingency table counts, and some may be
 #' undefined for certain combinations of counts (e.g., division by zero).
@@ -93,7 +96,10 @@
 #' @return An S3 object which is an instance of `associations` and `nugget`
 #'    classes and which is a tibble containing all the columns of the input
 #'    nugget `x`, plus additional columns for each of the requested interest
-#'    measures.
+#'    measures. A warning is issued if association rules in `x` are generated
+#'    from fuzzy or weighted data, as the interest measures are so far only
+#'    developed for binary (logical) rules. (Future versions of the package may
+#'    include interest measures specifically designed for fuzzy or weighted rules.)
 #' @author Michal Burda
 #' @seealso [dig_associations()]
 #' @examples
@@ -109,10 +115,10 @@
 #' @method add_interest associations
 #' @export
 add_interest.associations <- function(x,
-                                   measures = NULL,
-                                   smooth_counts = 0,
-                                   p = 0.5,
-                                   ...) {
+                                      measures = NULL,
+                                      smooth_counts = 0,
+                                      p = 0.5,
+                                      ...) {
     .must_be_nugget(x, "associations")
     .must_have_numeric_column(x,
                               "pp",
@@ -170,6 +176,15 @@ add_interest.associations <- function(x,
         cli_warn(c("Some of the selected measures are already present in {.arg x} and will be overwritten.",
                    "i" = "Measures: {.field {intersect(measures, colnames(x))}}."),
                  call = current_env())
+    }
+
+    call_data <- attr(x, "call_data")
+    if (!is.null(call_data)) {
+        if ((!is.null(call_data$fuzzy) && call_data$fuzzy) || (!is.null(call_data$weighted) && call_data$weighted)) {
+            cli_warn(c("The interest measures are primarily intended for binary (logical) data and may not be meaningful for association rules generated from fuzzy or weighted data.",
+                       "i" = "The input data are fuzzy or weighted."),
+                     call = current_env())
+        }
     }
 
     n11 <- x$pp + smooth_counts

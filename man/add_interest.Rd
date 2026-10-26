@@ -38,7 +38,10 @@ The default value is \code{0.5}.}
 An S3 object which is an instance of \code{associations} and \code{nugget}
 classes and which is a tibble containing all the columns of the input
 nugget \code{x}, plus additional columns for each of the requested interest
-measures.
+measures. A warning is issued if association rules in \code{x} are generated
+from fuzzy or weighted data, as the interest measures are so far only
+developed for binary (logical) rules. (Future versions of the package may
+include interest measures specifically designed for fuzzy or weighted rules.)
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -125,7 +128,10 @@ Clopper-Pearson confidence interval for the binomial proportion:
 All the above measures are primarily intended for use with binary (logical)
 data. While they can be computed for numerical data as well, their
 interpretations may not be meaningful in that context - users should exercise
-caution when applying these measures to non-binary data.
+caution when applying these measures to non-binary data. A warning will be
+issued if the input rules are fuzzy or weighted, as the measures are not
+designed for them. (Future versions of the package may include interest
+measures specifically designed for fuzzy or weighted association rules.)
 
 Many measures are based on the contingency table counts, and some may be
 undefined for certain combinations of counts (e.g., division by zero).
