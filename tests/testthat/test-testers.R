@@ -595,11 +595,19 @@ test_that(".must_inherit", {
 # Test .must_be_nugget
 test_that(".must_be_nugget", {
     # Valid cases - create a nugget object
-    nug <- structure(list(x = 1), class = c("nugget"))
+    nug <- structure(list(x = 1),
+                     class = c("nugget"),
+                     call_function = "foo_function",
+                     call_data = list(),
+                     call_args = list())
     expect_no_error(.must_be_nugget(nug))
 
     # Valid cases with flavour
-    nug_flavoured <- structure(list(x = 1), class = c("myflavour", "nugget"))
+    nug_flavoured <- structure(list(x = 1),
+                               class = c("myflavour", "nugget"),
+                               call_function = "foo_function",
+                               call_data = list(),
+                               call_args = list())
     expect_no_error(.must_be_nugget(nug_flavoured))
     expect_no_error(.must_be_nugget(nug_flavoured, flavour = "myflavour"))
 

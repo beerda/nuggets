@@ -50,5 +50,8 @@ is_nugget <- function(x, flavour = NULL) {
     .must_be_character_scalar(flavour, null = TRUE)
 
     inherits(x, "nugget") &&
-        (is.null(flavour) || inherits(x, flavour))
+        (is.null(flavour) || inherits(x, flavour)) &&
+        !is.null(attr(x, "call_function")) &&
+        !is.null(attr(x, "call_data")) &&
+        !is.null(attr(x, "call_args"))
 }

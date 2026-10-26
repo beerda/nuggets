@@ -171,8 +171,23 @@
         na <- if (is.null(dim(x)) && length(x) == 1 && is.na(x)) " NA" else ""
         msg <- if (null) " or NULL" else ""
         flav <- if (is.null(flavour)) "nugget" else "nugget of flavour {.cls {flavour}}"
+        details <- NULL
+        if (inherits(x, "nugget")) {
+            if (is.null(attr(x, "call_function"))) {
+                details <- c(details, "x" = "The attribute {.field call_function} is missing.")
+            }
+            if (is.null(attr(x, "call_data"))) {
+                details <- c(details, "x" = "The attribute {.field call_data} is missing.")
+            }
+            if (is.null(attr(x, "call_args"))) {
+                details <- c(details, "x" = "The attribute {.field call_args} is missing.")
+            }
+        } else {
+            details <- c(details, "x" = "You've supplied a {.cls {class(x)}}{na}.")
+        }
+
         cli_abort(c(paste0("{.arg {arg}} must be a ", flav, msg, "."),
-                    "x" = "You've supplied a {.cls {class(x)}}{na}."),
+                    details),
                   call = call)
     }
 }
@@ -376,6 +391,7 @@
              column,
              arg_x = caller_arg(x),
              call = caller_env()) {
+        .must_be_data_frame(x, arg = arg_x, call = call)
         col <- x[[column]]
         if (is.null(col)) {
             cli_abort(c("Column {.field {column}} must be present in {.arg {arg_x}}.",
