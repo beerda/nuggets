@@ -82,3 +82,26 @@ test_that("validate retains rules with zero support on new data", {
     expect_equal(res$support, c(0, 0))
     expect_equal(res$conseq_support, c(0, 0))
 })
+
+
+test_that("validate uses different weights column on new data if specified", {
+    d <- data.frame(a = c(TRUE, FALSE),
+                    b = c(TRUE, TRUE),
+                    w = c(1, 2),
+                    w2 = c(2, 1))
+    rules <- dig_associations(d, a, b, weights = w, min_support = 0)
+    expect_equal(rules$support, c(1, 1 / 3))
+
+    # identical weights column
+    res <- validate(rules, d)
+    expect_equal(res$support, c(1, 1 / 3))
+
+    # different weights column
+    res <- validate(rules, d, weights = w2)
+    expect_equal(res$support, c(1, 2 / 3))
+
+    # identical weights column, but different values
+    new_d <- transform(d, w = c(2, 1))
+    res <- validate(rules, new_d)
+    expect_equal(res$support, c(1, 2 / 3))
+})

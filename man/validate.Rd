@@ -5,7 +5,7 @@
 \alias{validate}
 \title{Recompute association-rule characteristics on new data}
 \usage{
-\method{validate}{associations}(x, data, ...)
+\method{validate}{associations}(x, data, weights = .inherited, ...)
 
 validate(x, data, ...)
 }
@@ -16,6 +16,12 @@ evaluate. Typically created with \code{\link[=dig_associations]{dig_associations
 \item{data}{A matrix or data frame with the new data. The matrix must be
 numeric (double) or logical. If \code{data} is a data frame, each column must
 be numeric (double) or logical.}
+
+\item{weights}{\code{NULL} or a tidyselect expression (see
+\href{https://tidyselect.r-lib.org/articles/syntax.html}{tidyselect syntax})
+selecting one numeric, finite, non-negative column of observation
+weights. If omitted, the weights are inherited from the original nugget \code{x}.
+If \code{NULL}, no weights are used.}
 
 \item{...}{Further arguments, currently not used.}
 }

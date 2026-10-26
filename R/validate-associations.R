@@ -37,6 +37,11 @@
 #' @param data A matrix or data frame with the new data. The matrix must be
 #'   numeric (double) or logical. If `data` is a data frame, each column must
 #'   be numeric (double) or logical.
+#' @param weights `NULL` or a tidyselect expression (see
+#'   [tidyselect syntax](https://tidyselect.r-lib.org/articles/syntax.html))
+#'   selecting one numeric, finite, non-negative column of observation
+#'   weights. If omitted, the weights are inherited from the original nugget `x`.
+#'   If `NULL`, no weights are used.
 #' @param ... Further arguments, currently not used.
 #'
 #' @return A nugget of flavour `"associations"` with the rules from `x` and
@@ -61,6 +66,7 @@
 #' @export
 validate.associations <- function(x,
                                   data,
+                                  weights = .inherited,
                                   ...) {
     .must_be_nugget(x, "associations")
     .must_have_character_column(x, "antecedent")
@@ -71,14 +77,26 @@ validate.associations <- function(x,
     parsed_cons <- parse_condition(x$consequent)
     ante <- unique(unlist(parsed_ante))
     cons <- unique(unlist(parsed_cons))
-    aa <- attributes(x)
-    required_columns <- unique(c(ante, cons, aa$call_args$weights))
+    required_columns <- unique(c(ante, cons))
     missing_columns <- setdiff(required_columns, colnames(data))
 
     if (length(missing_columns) > 0) {
         cli_abort(c("`data` must contain every predicate and weights column used by `x`.",
-                    "x" = "`data` is missing: {.field {missing_columns}}."),
+                    "x" = "`data` is missing column{?s} {.field {missing_columns}}."),
                   call = current_env())
+    }
+
+    aa <- attributes(x)
+    if (is.null(aa$call_args)) {
+        cli_abort(c("`x` is missing the required attribute {.field call_args}.",
+                    "i" = "The missing attribute {.field call_args} is required to validate the rules in `x` on new data.",
+                    "i" = "Use {.fn dig_associations} to create rules with the required attribute {.field call_args}."))
+    }
+
+    if (missing(weights)) {
+        weights <- attributes(x)$call_args$weights
+    } else {
+        weights <- enquo(weights)
     }
 
     if (nrow(x) == 0) {
@@ -94,7 +112,7 @@ validate.associations <- function(x,
     res <- dig_associations(x = data,
                             antecedent = all_of(ante),
                             consequent = all_of(cons),
-                            weights = aa$call_args$weights,
+                            weights = !!weights,
                             disjoint = aa$call_args$disjoint,
                             exact = parsed_ante,
                             min_length = 0,
