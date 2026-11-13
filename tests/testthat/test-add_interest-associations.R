@@ -196,6 +196,10 @@ test_that("compare add_interest.associations to arules::interestMeasure", {
         )
     }
 
+    # Exclude chi_squared_pvalue because arules does not name for that
+    measures_to_compare <- setdiff(measures_to_compare,
+                                   c("chi_squared_pvalue"))
+
     expected_no_smoothing <- expected
     expected_smooth1 <- expected
     rm(expected)

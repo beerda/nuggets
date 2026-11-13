@@ -93,6 +93,8 @@ Clopper-Pearson confidence interval for the binomial proportion:
 \item \code{"causal_support"} - \emph{Causal Support}, see \url{https://mhahsler.github.io/arules/docs/measures#causalsupport} for details
 \item \code{"centered_confidence"} - \emph{Centered Confidence}, see \url{https://mhahsler.github.io/arules/docs/measures#centeredconfidence} for details
 \item \code{"certainty"} - \emph{Certainty Factor}, see \url{https://mhahsler.github.io/arules/docs/measures#certainty} for details
+\item \code{"chi_squared"} - \emph{Chi-Squared Test Characteristic}, see \url{https://mhahsler.github.io/arules/docs/measures#chisquared} for details
+\item \code{"chi_squared_pvalue"} - \emph{Chi-Squared Test P-Value}, see \url{https://mhahsler.github.io/arules/docs/measures#chisquared} for details
 \item \code{"collective_strength"} - \emph{Collective Strength}, see \url{https://mhahsler.github.io/arules/docs/measures#collectivestrength} for details
 \item \code{"confirmed_confidence"} - \emph{Descriptive Confirmed Confidence}, see \url{https://mhahsler.github.io/arules/docs/measures#confirmedconfidence} for details
 \item \code{"conviction"} - \emph{Conviction}, see \url{https://mhahsler.github.io/arules/docs/measures#conviction} for details

@@ -18,6 +18,8 @@
   for associations
 - added `exact` argument to `dig()`, `dig_associations()`, and `dig_itemsets()`
   to force search of enumerated conditions only
+- added `"chi_squared"` and `"chi_squared_pvalue"` interest measures for
+  associations
 - improved "Rule Detail" tab in `explore()` for associations: added graphical
   settings for the plot of ancestors
 - added progress bar to `partition()` function

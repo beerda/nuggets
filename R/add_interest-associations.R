@@ -234,7 +234,9 @@ add_interest.associations <- function(x,
     measure_names <- .arules_association_measure_names[measure_ids]
 
     url_base <- "https://mhahsler.github.io/arules/docs/measures#"
-    section_names <- gsub("_", "", measure_ids, fixed = TRUE)
+    section_names <- measure_ids
+    section_names <- gsub("chi_squared_pvalue", "chi_squared", section_names, fixed = TRUE)
+    section_names <- gsub("_", "", section_names, fixed = TRUE)
     urls <- paste0(url_base, section_names)
 
     paste0("  - `\"", measure_ids, "\"` - *", measure_names, "*, ",

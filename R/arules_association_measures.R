@@ -90,8 +90,9 @@
     yule_y = "Yule's Y",
     lerman = "Lerman Similarity",
     implication_index = "Implication Index",
-    doc = "Difference of Confidence"
-#    chi_squared = "Chi-Squared Test"
+    doc = "Difference of Confidence",
+    chi_squared = "Chi-Squared Test Characteristic",
+    chi_squared_pvalue = "Chi-Squared Test P-Value"
 )
 
 .arules_association_measures <- list(
@@ -229,21 +230,29 @@
         with(counts, (n10 - n1x * nx0 / n) / sqrt(n1x * nx0 / n)),
 
     doc = function(counts, ...)
-        with(counts, (n11 / n1x) - (n01 / n0x))
+        with(counts, (n11 / n1x) - (n01 / n0x)),
 
-#    chi_squared = function(counts, significance = FALSE, complement = FALSE) with(counts, {
-#        len <- length(n11)
-#        chi2 <- numeric(len)
-#
-#        for (i in seq_len(len)) {
-#            fo <- matrix(c(n00[i], n01[i], n10[i], n11[i]), ncol = 2)
-#            suppressWarnings(chi2[i] <- stats::chisq.test(fo, correct = FALSE)$statistic)
-#        }
-#
-#        if (!significance) {
-#            chi2
-#        } else {
-#            stats::pchisq(q = chi2, df = 1, lower.tail = !complement)
-#        }
-#    })
+    chi_squared = function(counts, ...) with(counts, {
+        len <- length(n11)
+        result <- numeric(len)
+
+        for (i in seq_len(len)) {
+            fo <- matrix(c(n00[i], n01[i], n10[i], n11[i]), ncol = 2)
+            suppressWarnings(result[i] <- stats::chisq.test(fo, correct = FALSE)$statistic)
+        }
+
+        result
+    }),
+
+    chi_squared_pvalue = function(counts, ...) with(counts, {
+        len <- length(n11)
+        result <- numeric(len)
+
+        for (i in seq_len(len)) {
+            fo <- matrix(c(n00[i], n01[i], n10[i], n11[i]), ncol = 2)
+            suppressWarnings(result[i] <- stats::chisq.test(fo, correct = FALSE)$p.value)
+        }
+
+        result
+    })
 )
