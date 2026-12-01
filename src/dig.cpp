@@ -17,6 +17,8 @@
  **********************************************************************/
 
 
+#include <utility>
+
 #include "common.h"
 #include "timer.h"
 #include "dig/BitChain.h"
@@ -54,118 +56,127 @@
 //define GOGUEN_CHAIN FubitChain<TNorm::GOGUEN, 8>
 
 
-struct DispatchArgs {
+template<
+    template<typename, typename> class ALGORITHM,
+    typename STORAGE
+>
+class Dispatcher {
+public:
+    Dispatcher(const List& data,
+               const LogicalVector& isCondition,
+               const LogicalVector& isFocus,
+               const Config& config)
+        : data(data),
+          isCondition(isCondition),
+          isFocus(isFocus),
+          config(config)
+    { }
+
+    template<typename... STORAGE_ARGS>
+    List dispatch(STORAGE_ARGS&&... storageArgs) {
+        if (dataAreAllLogical()) {
+            size_t count = countLogicalValues();
+            if (count * BITCHAIN_SPARSENESS_LIMIT < data.size() * config.getNrow()) {
+                return this->template runAlgorithm<BIT_CHAIN_SPARSE, STORAGE_ARGS...>(
+                        std::forward<STORAGE_ARGS>(storageArgs)...);
+            }
+            else {
+                return this->template runAlgorithm<BIT_CHAIN_DENSE, STORAGE_ARGS...>(
+                        std::forward<STORAGE_ARGS>(storageArgs)...);
+            }
+        }
+        else if (config.getTNorm() == TNorm::GOEDEL) {
+            return this->template runAlgorithm<GOEDEL_CHAIN, STORAGE_ARGS...>(
+                    std::forward<STORAGE_ARGS>(storageArgs)...);
+        }
+        else if (config.getTNorm() == TNorm::GOGUEN) {
+            return this->template runAlgorithm<GOGUEN_CHAIN, STORAGE_ARGS...>(
+                    std::forward<STORAGE_ARGS>(storageArgs)...);
+        }
+        else if (config.getTNorm() == TNorm::LUKASIEWICZ) {
+            return runAlgorithm<LUKASIEWICZ_CHAIN, STORAGE_ARGS...>(
+                    std::forward<STORAGE_ARGS>(storageArgs)...);
+        }
+
+        stop("internal error in dispatchDig()");
+    }
+
+private:
     const List& data;
     const LogicalVector& isCondition;
     const LogicalVector& isFocus;
     const Config& config;
-};
 
+    template<typename CHAIN, typename... STORAGE_ARGS>
+    List runAlgorithm(STORAGE_ARGS&&... storageArgs) {
+        START_TIMER(t, "runAlgorithm - initialization");
 
-bool dataAreAllLogical(const DispatchArgs& args)
-{
-    bool allLogical = true;
-    for (R_xlen_t i = 0; i < args.data.size(); ++i) {
-        if (!args.isCondition[i] && !args.isFocus[i]) {
-            continue;
-        }
-        if (!Rf_isLogical(args.data[i])) {
-            allLogical = false;
-            break;
-        }
-    }
-
-    return allLogical;
-}
-
-
-size_t countLogicalValues(const DispatchArgs& args)
-{
-    using batch_type = xsimd::batch<int32_t>;
-    constexpr R_xlen_t simd_size = (R_xlen_t)batch_type::size;
-    constexpr R_xlen_t chunk = R_xlen_t(1) << 32;
-    size_t count = 0;
-
-    for (R_xlen_t i = 0; i < args.data.size(); ++i) {
-        if (!args.isCondition[i] && !args.isFocus[i]) {
-            continue;
-        }
-        LogicalVector vec = args.data[i];
-        const int* raw = vec.begin();
-        const R_xlen_t n = vec.size();
-        const R_xlen_t n_simd = n - n % simd_size;
-
-        R_xlen_t j = 0;
-        for (; j < n_simd; ) {
-            batch_type acc(0);
-            const R_xlen_t end = std::min(j + chunk, n_simd);
-            for (; j < end; j += simd_size) {
-                acc += batch_type::load_unaligned(raw + j);
-            }
-            count += xsimd::reduce_add(acc);
-        }
-
-        for (; j < n; ++j) {
-            count += raw[j];
-        }
-    }
-
-    return count;
-}
-
-
-template <typename RUNNER>
-List dispatchDig(const DispatchArgs& args,
-                 const RUNNER& runner)
-{
-    if (dataAreAllLogical(args)) {
-        size_t count = countLogicalValues(args);
-        if (count * BITCHAIN_SPARSENESS_LIMIT < args.data.size() * args.config.getNrow()) {
-            return runner.template run<BIT_CHAIN_SPARSE>(args);
-        }
-        else {
-            return runner.template run<BIT_CHAIN_DENSE>(args);
-        }
-    }
-    else if (args.config.getTNorm() == TNorm::GOEDEL) {
-        return runner.template run<GOEDEL_CHAIN>(args);
-    }
-    else if (args.config.getTNorm() == TNorm::GOGUEN) {
-        return runner.template run<GOGUEN_CHAIN>(args);
-    }
-    else if (args.config.getTNorm() == TNorm::LUKASIEWICZ) {
-        return runner.template run<LUKASIEWICZ_CHAIN>(args);
-    }
-
-    stop("internal error in getDigRunType()");
-}
-
-
-struct DigRunner {
-    const Function& callback;
-
-    template <typename CHAIN>
-    List run(const DispatchArgs& args) const
-    {
-        using STORAGE = CallbackCaller;
-
-        START_TIMER(t, "DigRunner - initialization");
-        if (args.config.hasWeights()) {
-            CHAIN::setWeights(args.config.getWeights());
+        if (config.hasWeights()) {
+            CHAIN::setWeights(config.getWeights());
         }
         else {
             CHAIN::resetWeights();
         }
 
-        STORAGE storage(args.config, callback);
-        Digger<CHAIN, STORAGE> digger(args.config, args.data, args.isCondition, args.isFocus,
-                                      storage);
+        STORAGE storage(config, std::forward<STORAGE_ARGS>(storageArgs)...);
+        ALGORITHM<CHAIN, STORAGE> alg(config, data, isCondition, isFocus, storage);
+
         STOP_TIMER(t);
 
-        BLOCK_TIMER(bt, "DigRunner - run");
-        digger.run();
+        BLOCK_TIMER(bt, "runAlgorithm - run");
+        alg.run();
 
-        return digger.getResult();
+        return alg.getResult();
+    }
+
+    bool dataAreAllLogical()
+    {
+        bool allLogical = true;
+        for (R_xlen_t i = 0; i < data.size(); ++i) {
+            if (!isCondition[i] && !isFocus[i]) {
+                continue;
+            }
+            if (!Rf_isLogical(data[i])) {
+                allLogical = false;
+                break;
+            }
+        }
+
+        return allLogical;
+    }
+
+    size_t countLogicalValues()
+    {
+        using batch_type = xsimd::batch<int32_t>;
+        constexpr R_xlen_t simd_size = (R_xlen_t)batch_type::size;
+        constexpr R_xlen_t chunk = R_xlen_t(1) << 32;
+        size_t count = 0;
+
+        for (R_xlen_t i = 0; i < data.size(); ++i) {
+            if (!isCondition[i] && !isFocus[i]) {
+                continue;
+            }
+            LogicalVector vec = data[i];
+            const int* raw = vec.begin();
+            const R_xlen_t n = vec.size();
+            const R_xlen_t n_simd = n - n % simd_size;
+
+            R_xlen_t j = 0;
+            for (; j < n_simd; ) {
+                batch_type acc(0);
+                const R_xlen_t end = std::min(j + chunk, n_simd);
+                for (; j < end; j += simd_size) {
+                    acc += batch_type::load_unaligned(raw + j);
+                }
+                count += xsimd::reduce_add(acc);
+            }
+
+            for (; j < n; ++j) {
+                count += raw[j];
+            }
+        }
+
+        return count;
     }
 };
 
@@ -181,41 +192,14 @@ List dig_(const List& data,
     START_TIMER(bt, "dig_");
 
     Config config(confList, namesVector);
-    DispatchArgs args{data, isCondition, isFocus, config};
-    List result = dispatchDig(args, DigRunner{ callback });
+    Dispatcher<Digger, CallbackCaller> dispatcher(data, isCondition, isFocus, config);
+    List result = dispatcher.dispatch(callback);
 
     STOP_TIMER(bt);
     CLEAR_INC_TIMERS();
 
     return result;
 }
-
-
-struct DigAssocRunner {
-    template <typename CHAIN>
-    List run(const DispatchArgs& args) const
-    {
-        using STORAGE = AssocStorage;
-
-        START_TIMER(t, "DigAssocRunner - initialization");
-        if (args.config.hasWeights()) {
-            CHAIN::setWeights(args.config.getWeights());
-        }
-        else {
-            CHAIN::resetWeights();
-        }
-
-        STORAGE storage(args.config);
-        Digger<CHAIN, STORAGE> digger(args.config, args.data, args.isCondition, args.isFocus,
-                                      storage);
-        STOP_TIMER(t);
-
-        BLOCK_TIMER(bt, "DigAssocRunner - run");
-        digger.run();
-
-        return digger.getResult();
-    }
-};
 
 
 // [[Rcpp::export]]
@@ -229,41 +213,14 @@ List dig_associations_(const List& data,
     START_TIMER(bt, "dig_associations_");
 
     Config config(confList, namesVector);
-    DispatchArgs args{data, isCondition, isFocus, config};
-    List result = dispatchDig(args, DigAssocRunner{ });
+    Dispatcher<Digger, AssocStorage> dispatcher(data, isCondition, isFocus, config);
+    List result = dispatcher.dispatch();
 
     STOP_TIMER(bt);
     CLEAR_INC_TIMERS();
 
     return result;
 }
-
-
-struct DigItemsetRunner {
-    template <typename CHAIN>
-    List run(const DispatchArgs& args) const
-    {
-        using STORAGE = ItemsetStorage;
-
-        START_TIMER(t, "DigItemsetRunner - initialization");
-        if (args.config.hasWeights()) {
-            CHAIN::setWeights(args.config.getWeights());
-        }
-        else {
-            CHAIN::resetWeights();
-        }
-
-        STORAGE storage(args.config);
-        Digger<CHAIN, STORAGE> digger(args.config, args.data, args.isCondition, args.isFocus,
-                                      storage);
-        STOP_TIMER(t);
-
-        BLOCK_TIMER(bt, "DigItemsetRunner - run");
-        digger.run();
-
-        return digger.getResult();
-    }
-};
 
 
 // [[Rcpp::export]]
@@ -277,8 +234,8 @@ List dig_itemsets_(const List& data,
     START_TIMER(bt, "dig_itemsets_");
 
     Config config(confList, namesVector);
-    DispatchArgs args{data, isCondition, isFocus, config};
-    List result = dispatchDig(args, DigItemsetRunner{ });
+    Dispatcher<Digger, ItemsetStorage> dispatcher(data, isCondition, isFocus, config);
+    List result = dispatcher.dispatch();
 
     STOP_TIMER(bt);
     CLEAR_INC_TIMERS();
