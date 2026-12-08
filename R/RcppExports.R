@@ -69,16 +69,16 @@
     .Call(`_nuggets_strict_neg`, x)
 }
 
-dig_ <- function(data, namesVector, isCondition, isFocus, callback, confList) {
-    .Call(`_nuggets_dig_`, data, namesVector, isCondition, isFocus, callback, confList)
+dig_ <- function(dataList, namesVector, isCondition, isFocus, callback, confList) {
+    .Call(`_nuggets_dig_`, dataList, namesVector, isCondition, isFocus, callback, confList)
 }
 
-dig_associations_ <- function(data, namesVector, isCondition, isFocus, callback, confList) {
-    .Call(`_nuggets_dig_associations_`, data, namesVector, isCondition, isFocus, callback, confList)
+dig_associations_ <- function(dataList, namesVector, isCondition, isFocus, callback, confList) {
+    .Call(`_nuggets_dig_associations_`, dataList, namesVector, isCondition, isFocus, callback, confList)
 }
 
-dig_itemsets_ <- function(data, namesVector, isCondition, isFocus, callback, confList) {
-    .Call(`_nuggets_dig_itemsets_`, data, namesVector, isCondition, isFocus, callback, confList)
+dig_itemsets_ <- function(dataList, namesVector, isCondition, isFocus, callback, confList) {
+    .Call(`_nuggets_dig_itemsets_`, dataList, namesVector, isCondition, isFocus, callback, confList)
 }
 
 .parse_condition <- function(x) {

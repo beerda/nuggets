@@ -24,6 +24,7 @@
 #include "../common.h"
 #include "../timer.h"
 #include "BaseChain.h"
+#include "Data.h"
 
 
 /**
@@ -74,20 +75,15 @@ public:
      * @param isConditionVec Whether each predicate may occur in a condition.
      * @param isFocusVec Whether each predicate may occur in a focus.
      */
-    ChainCollection(const List& data,
-                    const LogicalVector& isConditionVec,
-                    const LogicalVector& isFocusVec)
+    ChainCollection(const Data& data)
         : chains(), nConditions(0), nFoci(0), nDataCols(data.size())
     {
         BLOCK_TIMER(bt, "ChainCollection::ChainCollection - load data into chains");
 
-        if (data.size() != isConditionVec.size() || data.size() != isFocusVec.size()) {
-            throw std::invalid_argument("ChainCollection: data, isCondition and isFocus vectors must have the same length");
-        }
         chains.reserve(data.size());
-        for (R_xlen_t i = 0; i < data.size(); ++i) {
-            bool isCondition = isConditionVec[i];
-            bool isFocus = isFocusVec[i];
+        for (size_t i = 0; i < data.size(); ++i) {
+            bool isCondition = data.isCondition(i);
+            bool isFocus = data.isFocus(i);
 
             if (isCondition || isFocus) {
                 if (isCondition) nConditions++;

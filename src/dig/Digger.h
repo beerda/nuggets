@@ -28,6 +28,7 @@
 #include "Config.h"
 #include "ChainCollection.h"
 #include "CombinatorialProgress.h"
+#include "Data.h"
 #include "DeductionEngine.h"
 #include "TemplatingEngine.h"
 #include "Pattern.h"
@@ -60,14 +61,12 @@ public:
      * @param storage The storage object for storing discovered rules.
      */
     Digger(const Config& config,
-           const List& data,
-           const LogicalVector& isCondition,
-           const LogicalVector& isFocus,
+           const Data& data,
            STORAGE& storage)
         : storage(storage),
           config(config),
           searchStats(),
-          initialCollection(data, isCondition, isFocus),
+          initialCollection(data),
           sortedPositions(initialCollection.getSortedPositions()),
           predicateSums(initialCollection.getPredicateSums()),
           prefix(),

@@ -201,50 +201,50 @@ BEGIN_RCPP
 END_RCPP
 }
 // dig_
-List dig_(const List& data, const CharacterVector& namesVector, const LogicalVector& isCondition, const LogicalVector& isFocus, const Function& callback, const List& confList);
-RcppExport SEXP _nuggets_dig_(SEXP dataSEXP, SEXP namesVectorSEXP, SEXP isConditionSEXP, SEXP isFocusSEXP, SEXP callbackSEXP, SEXP confListSEXP) {
+List dig_(const List& dataList, const CharacterVector& namesVector, const LogicalVector& isCondition, const LogicalVector& isFocus, const Function& callback, const List& confList);
+RcppExport SEXP _nuggets_dig_(SEXP dataListSEXP, SEXP namesVectorSEXP, SEXP isConditionSEXP, SEXP isFocusSEXP, SEXP callbackSEXP, SEXP confListSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const List& >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< const List& >::type dataList(dataListSEXP);
     Rcpp::traits::input_parameter< const CharacterVector& >::type namesVector(namesVectorSEXP);
     Rcpp::traits::input_parameter< const LogicalVector& >::type isCondition(isConditionSEXP);
     Rcpp::traits::input_parameter< const LogicalVector& >::type isFocus(isFocusSEXP);
     Rcpp::traits::input_parameter< const Function& >::type callback(callbackSEXP);
     Rcpp::traits::input_parameter< const List& >::type confList(confListSEXP);
-    rcpp_result_gen = Rcpp::wrap(dig_(data, namesVector, isCondition, isFocus, callback, confList));
+    rcpp_result_gen = Rcpp::wrap(dig_(dataList, namesVector, isCondition, isFocus, callback, confList));
     return rcpp_result_gen;
 END_RCPP
 }
 // dig_associations_
-List dig_associations_(const List& data, const CharacterVector& namesVector, const LogicalVector& isCondition, const LogicalVector& isFocus, const Function& callback, const List& confList);
-RcppExport SEXP _nuggets_dig_associations_(SEXP dataSEXP, SEXP namesVectorSEXP, SEXP isConditionSEXP, SEXP isFocusSEXP, SEXP callbackSEXP, SEXP confListSEXP) {
+List dig_associations_(const List& dataList, const CharacterVector& namesVector, const LogicalVector& isCondition, const LogicalVector& isFocus, const Function& callback, const List& confList);
+RcppExport SEXP _nuggets_dig_associations_(SEXP dataListSEXP, SEXP namesVectorSEXP, SEXP isConditionSEXP, SEXP isFocusSEXP, SEXP callbackSEXP, SEXP confListSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const List& >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< const List& >::type dataList(dataListSEXP);
     Rcpp::traits::input_parameter< const CharacterVector& >::type namesVector(namesVectorSEXP);
     Rcpp::traits::input_parameter< const LogicalVector& >::type isCondition(isConditionSEXP);
     Rcpp::traits::input_parameter< const LogicalVector& >::type isFocus(isFocusSEXP);
     Rcpp::traits::input_parameter< const Function& >::type callback(callbackSEXP);
     Rcpp::traits::input_parameter< const List& >::type confList(confListSEXP);
-    rcpp_result_gen = Rcpp::wrap(dig_associations_(data, namesVector, isCondition, isFocus, callback, confList));
+    rcpp_result_gen = Rcpp::wrap(dig_associations_(dataList, namesVector, isCondition, isFocus, callback, confList));
     return rcpp_result_gen;
 END_RCPP
 }
 // dig_itemsets_
-List dig_itemsets_(const List& data, const CharacterVector& namesVector, const LogicalVector& isCondition, const LogicalVector& isFocus, const Function& callback, const List& confList);
-RcppExport SEXP _nuggets_dig_itemsets_(SEXP dataSEXP, SEXP namesVectorSEXP, SEXP isConditionSEXP, SEXP isFocusSEXP, SEXP callbackSEXP, SEXP confListSEXP) {
+List dig_itemsets_(const List& dataList, const CharacterVector& namesVector, const LogicalVector& isCondition, const LogicalVector& isFocus, const Function& callback, const List& confList);
+RcppExport SEXP _nuggets_dig_itemsets_(SEXP dataListSEXP, SEXP namesVectorSEXP, SEXP isConditionSEXP, SEXP isFocusSEXP, SEXP callbackSEXP, SEXP confListSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< const List& >::type data(dataSEXP);
+    Rcpp::traits::input_parameter< const List& >::type dataList(dataListSEXP);
     Rcpp::traits::input_parameter< const CharacterVector& >::type namesVector(namesVectorSEXP);
     Rcpp::traits::input_parameter< const LogicalVector& >::type isCondition(isConditionSEXP);
     Rcpp::traits::input_parameter< const LogicalVector& >::type isFocus(isFocusSEXP);
     Rcpp::traits::input_parameter< const Function& >::type callback(callbackSEXP);
     Rcpp::traits::input_parameter< const List& >::type confList(confListSEXP);
-    rcpp_result_gen = Rcpp::wrap(dig_itemsets_(data, namesVector, isCondition, isFocus, callback, confList));
+    rcpp_result_gen = Rcpp::wrap(dig_itemsets_(dataList, namesVector, isCondition, isFocus, callback, confList));
     return rcpp_result_gen;
 END_RCPP
 }

@@ -55,7 +55,8 @@ context("dig/ChainCollection") {
             List l = List::create(c1, f1, c2, f2, c3, f3);
             LogicalVector con = LogicalVector::create(true, false, true, false, true, false);
             LogicalVector foc = LogicalVector::create(false, true, false, true, false, true);
-            ChainCollection<BitChain> cc(l, con, foc);
+            Data data(l, con, foc);
+            ChainCollection<BitChain> cc(data);
 
             expect_true(cc.size() == 6);
             expect_true(cc.empty() == false);
@@ -90,7 +91,8 @@ context("dig/ChainCollection") {
             List l = List::create(f1, f2, c1, f3, c2, c3);
             LogicalVector con = LogicalVector::create(false, false, true, true, true, true);
             LogicalVector foc = LogicalVector::create(true, true, false, true, false, false);
-            ChainCollection<BitChain> cc(l, con, foc);
+            Data data(l, con, foc);
+            ChainCollection<BitChain> cc(data);
 
             expect_true(cc.size() == 6);
             expect_true(cc.empty() == false);
@@ -142,8 +144,5 @@ context("dig/ChainCollection") {
                 expect_true(it == cc.focusEnd());
             }
         }
-
-
-
     }
 }

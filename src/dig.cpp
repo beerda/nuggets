@@ -22,6 +22,7 @@
 #include "common.h"
 #include "timer.h"
 #include "dig/BitChain.h"
+#include "dig/Data.h"
 #include "dig/SparseBitChain.h"
 #include "dig/FloatChain.h"
 #include "dig/CallbackCaller.h"
@@ -62,20 +63,16 @@ template<
 >
 class Dispatcher {
 public:
-    Dispatcher(const List& data,
-               const LogicalVector& isCondition,
-               const LogicalVector& isFocus,
+    Dispatcher(const Data& data,
                const Config& config)
         : data(data),
-          isCondition(isCondition),
-          isFocus(isFocus),
           config(config)
     { }
 
     template<typename... STORAGE_ARGS>
     List dispatch(STORAGE_ARGS&&... storageArgs) {
-        if (dataAreAllLogical()) {
-            size_t count = countLogicalValues();
+        if (data.allLogical()) {
+            size_t count = data.countTrueValues();
             if (count * BITCHAIN_SPARSENESS_LIMIT < data.size() * config.getNrow()) {
                 return this->template runAlgorithm<BIT_CHAIN_SPARSE, STORAGE_ARGS...>(
                         std::forward<STORAGE_ARGS>(storageArgs)...);
@@ -102,9 +99,7 @@ public:
     }
 
 private:
-    const List& data;
-    const LogicalVector& isCondition;
-    const LogicalVector& isFocus;
+    const Data& data;
     const Config& config;
 
     template<typename CHAIN, typename... STORAGE_ARGS>
@@ -119,7 +114,7 @@ private:
         }
 
         STORAGE storage(config, std::forward<STORAGE_ARGS>(storageArgs)...);
-        ALGORITHM<CHAIN, STORAGE> alg(config, data, isCondition, isFocus, storage);
+        ALGORITHM<CHAIN, STORAGE> alg(config, data, storage);
 
         STOP_TIMER(t);
 
@@ -128,61 +123,11 @@ private:
 
         return alg.getResult();
     }
-
-    bool dataAreAllLogical()
-    {
-        bool allLogical = true;
-        for (R_xlen_t i = 0; i < data.size(); ++i) {
-            if (!isCondition[i] && !isFocus[i]) {
-                continue;
-            }
-            if (!Rf_isLogical(data[i])) {
-                allLogical = false;
-                break;
-            }
-        }
-
-        return allLogical;
-    }
-
-    size_t countLogicalValues()
-    {
-        using batch_type = xsimd::batch<int32_t>;
-        constexpr R_xlen_t simd_size = (R_xlen_t)batch_type::size;
-        constexpr R_xlen_t chunk = R_xlen_t(1) << 32;
-        size_t count = 0;
-
-        for (R_xlen_t i = 0; i < data.size(); ++i) {
-            if (!isCondition[i] && !isFocus[i]) {
-                continue;
-            }
-            LogicalVector vec = data[i];
-            const int* raw = vec.begin();
-            const R_xlen_t n = vec.size();
-            const R_xlen_t n_simd = n - n % simd_size;
-
-            R_xlen_t j = 0;
-            for (; j < n_simd; ) {
-                batch_type acc(0);
-                const R_xlen_t end = std::min(j + chunk, n_simd);
-                for (; j < end; j += simd_size) {
-                    acc += batch_type::load_unaligned(raw + j);
-                }
-                count += xsimd::reduce_add(acc);
-            }
-
-            for (; j < n; ++j) {
-                count += raw[j];
-            }
-        }
-
-        return count;
-    }
 };
 
 
 // [[Rcpp::export]]
-List dig_(const List& data,
+List dig_(const List& dataList,
           const CharacterVector& namesVector,
           const LogicalVector& isCondition,
           const LogicalVector& isFocus,
@@ -192,7 +137,8 @@ List dig_(const List& data,
     START_TIMER(bt, "dig_");
 
     Config config(confList, namesVector);
-    Dispatcher<Digger, CallbackCaller> dispatcher(data, isCondition, isFocus, config);
+    Data data(dataList, isCondition, isFocus);
+    Dispatcher<Digger, CallbackCaller> dispatcher(data, config);
     List result = dispatcher.dispatch(callback);
 
     STOP_TIMER(bt);
@@ -203,7 +149,7 @@ List dig_(const List& data,
 
 
 // [[Rcpp::export]]
-List dig_associations_(const List& data,
+List dig_associations_(const List& dataList,
                        const CharacterVector& namesVector,
                        const LogicalVector& isCondition,
                        const LogicalVector& isFocus,
@@ -213,7 +159,8 @@ List dig_associations_(const List& data,
     START_TIMER(bt, "dig_associations_");
 
     Config config(confList, namesVector);
-    Dispatcher<Digger, AssocStorage> dispatcher(data, isCondition, isFocus, config);
+    Data data(dataList, isCondition, isFocus);
+    Dispatcher<Digger, AssocStorage> dispatcher(data, config);
     List result = dispatcher.dispatch();
 
     STOP_TIMER(bt);
@@ -224,7 +171,7 @@ List dig_associations_(const List& data,
 
 
 // [[Rcpp::export]]
-List dig_itemsets_(const List& data,
+List dig_itemsets_(const List& dataList,
                    const CharacterVector& namesVector,
                    const LogicalVector& isCondition,
                    const LogicalVector& isFocus,
@@ -234,7 +181,8 @@ List dig_itemsets_(const List& data,
     START_TIMER(bt, "dig_itemsets_");
 
     Config config(confList, namesVector);
-    Dispatcher<Digger, ItemsetStorage> dispatcher(data, isCondition, isFocus, config);
+    Data data(dataList, isCondition, isFocus);
+    Dispatcher<Digger, ItemsetStorage> dispatcher(data, config);
     List result = dispatcher.dispatch();
 
     STOP_TIMER(bt);
